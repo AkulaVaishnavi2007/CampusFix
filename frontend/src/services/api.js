@@ -1,7 +1,7 @@
 import axios from 'axios'
 const base = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 export const fileUrl = p => (p && p.startsWith('/') ? base.replace(/\/api\/?$/, '') + p : p)
-const api = axios.create({ baseURL: base, timeout: 20000 })
+const api = axios.create({ baseURL: base, timeout: 70000 })
 api.interceptors.request.use(c => {
   const token = sessionStorage.getItem('token')
   if (token) c.headers.Authorization = `Bearer ${token}`

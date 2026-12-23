@@ -10,7 +10,10 @@ import org.springframework.stereotype.Service;
 public class JwtService {
     private final SecretKey key;
     private final long expiryMs;
-    public JwtService(@Value("${jwt.secret}") String secret, @Value("${jwt.expiry-ms}") long expiryMs) {
+    public JwtService(@Value("${jwt.secret}") String secret, @Value("${jwt.expiry-ms}") long expiryMs,
+                      @Value("${app.strict-secrets:false}") boolean strict) {
+        if (strict && (secret.startsWith("dev-only") || secret.length() < 32))
+            throw new IllegalStateException("Set JWT_SECRET to a random text of at least 32 characters");
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expiryMs = expiryMs;
     }

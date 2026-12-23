@@ -27,7 +27,10 @@ public class AuthService implements CommandLineRunner {
         return token(userService.byEmail(email));
     }
     private AuthResponse token(User u) { return new AuthResponse(jwt.generate(u.getEmail()), u.getEmail(), u.getRole()); }
+    @Value("${app.strict-secrets:false}") private boolean strict;
     @Override public void run(String... args) {
+        if (strict && adminPassword.equals("Admin@12345"))
+            throw new IllegalStateException("Set ADMIN_PASSWORD to your own strong password");
         if (!users.existsByEmail(adminEmail))
             userService.create(new RegisterRequest("Admin", adminEmail, adminPassword), Role.ADMIN);
     }
