@@ -1,18 +1,36 @@
 # CampusFix: Campus Problem Management System
-Students report campus problems (with photos); admins assign staff and update status.
-React + Vite (frontend), Spring Boot + JPA + JWT (backend), MySQL (database).
+
+Students report campus problems (with photos). Admins assign staff and update the status, and students track progress.
+
+## Live demo
+- Website: https://campus-fix-silk.vercel.app
+- API: https://campusfix-92gw.onrender.com
+
+The backend runs on a free plan and sleeps when idle, so the first visit can take about a minute.
+
+## Features
+- Student registration and login (JWT, BCrypt passwords)
+- Report a problem with title, description, category, location and a photo
+- My complaints, with search, sorting, pages, edit and delete while pending
+- Status history for every complaint
+- Admin dashboard with statistics, categories, users and staff accounts
+- Admin complaint management: filter, assign staff, update status
+- Role-based access: student, staff, admin
+
+## Tech stack
+- Frontend: React, Vite, React Router, Axios (hosted on Vercel)
+- Backend: Java 21, Spring Boot, Spring Security, Spring Data JPA (hosted on Render, Docker)
+- Database: MySQL-compatible TiDB Cloud (photos are stored in the database)
+
+## Project structure
+- `frontend/` React app
+- `backend/` Spring Boot API and `Dockerfile`
+- `database/` SQL scripts. For a new cloud database, run `database/sql/production/01_schema.sql` only.
 
 ## Run locally (Windows)
-1. Run the SQL files in `database/sql` (01 to 04) in MySQL Workbench.
-2. Double-click `start-campusfix.bat`. If your Java, Maven path or MySQL port differ, edit the first lines of `start-backend.ps1`.
-3. Open http://localhost:5173. Admin: admin@campusfix.com / Admin@12345 (development only).
+1. Install JDK 21 or newer, Maven, Node.js 20+ and MySQL.
+2. Create the local database with the scripts in `database/sql` (01 to 04).
+3. Double-click `start-campusfix.bat`, then open http://localhost:5173
 
-## Backend settings (environment variables)
-DB_HOST, DB_PORT (default 3306), DB_NAME, DB_USER, DB_PASSWORD, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, UPLOAD_DIR, CORS_ORIGINS.
-
-## GitHub Pages (frontend only)
-GitHub Pages hosts the website, not the backend or MySQL. In the repository: Settings > Pages > Source: GitHub Actions.
-Host the backend and a MySQL database elsewhere, then add a repository variable `VITE_API_URL`
-(Settings > Secrets and variables > Actions > Variables), for example `https://your-backend.example.com/api`,
-and set the backend's `CORS_ORIGINS` to `https://YOUR_NAME.github.io`.
-Uploaded photos are saved in the backend's `uploads` folder, so the host needs a persistent disk.
+## Backend environment variables
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL_MODE`,
