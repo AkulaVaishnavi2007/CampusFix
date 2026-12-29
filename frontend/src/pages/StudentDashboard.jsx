@@ -1,21 +1,28 @@
 import { Link, useLocation } from 'react-router-dom'
 import * as complaints from '../services/complaintService'
+import { useAuth } from '../context/AuthContext'
 import useData from '../components/useData'
 import ComplaintCard from '../components/ComplaintCard'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 export default function StudentDashboard() {
+  const { user } = useAuth()
   const { data, error } = useData(complaints.list)
   const { state } = useLocation()
   if (!data) return error ? <ErrorMessage message={error} /> : <Loading />
-  const count = s => data.filter(c => c.status === s).length
+  const n = (...s) => data.filter(c => s.includes(c.status)).length
+  const stats = [['Total', data.length, ''], ['Waiting', n('PENDING', 'ASSIGNED'), 'PENDING'], ['Being fixed', n('IN_PROGRESS'), 'IN_PROGRESS'], ['Fixed', n('RESOLVED'), 'RESOLVED'], ['Rejected', n('REJECTED'), 'REJECTED']]
   return <>
-    {state?.welcome && <p className="success">Account created. You are logged in.</p>}
-    <h1>Your dashboard</h1>
-    <div className="stats"><div><b>{data.length}</b>Total</div>
-      {['PENDING', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'].map(s => <div key={s}><b>{count(s)}</b>{s.replace('_', ' ').toLowerCase()}</div>)}</div>
+    {state?.welcome && <p className="success">Your account is ready. Welcome!</p>}
+    <section className="hero">
+      <h1>Hello, {user.name.split(' ')[0]}</h1>
+      <p>Spot a problem on campus? Tell us and follow its progress here.</p>
+      <Link className="btn" to="/report">+ Report a problem</Link>
+    </section>
+    <div className="stats">{stats.map(([t, v, k]) => <div key={t} className={`stat ${k}`}><b>{v}</b>{t}</div>)}</div>
     <h2>Recent complaints</h2>
-    {!data.length && <p>No complaints yet. <Link to="/report">Report a problem</Link></p>}
+    {!data.length && <p className="empty">You haven't reported anything yet. <Link to="/report">Report your first problem</Link></p>}
     {[...data].sort((a, b) => b.id - a.id).slice(0, 3).map(c => <ComplaintCard key={c.id} c={c} />)}
+    {data.length > 3 && <p><Link to="/complaints">See all my complaints</Link></p>}
   </>
 }
